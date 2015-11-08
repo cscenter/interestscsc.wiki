@@ -149,10 +149,11 @@ for (String username : usersToProceed) {
 ```
 |   ArrayList<Post> userPosts = new ArrayList<>();
 |   for (int i = 0; i < 10; ++i) {
-|   |   //Имитируем случайное кол-во тэгов из списка тэгов пользователя (повторы не страшны)
+|   |   //Имитируем случайное кол-во тэгов из списка тэгов пользователя
 |   |   List<String> postTags = new LinkedList<>();
 |   |   for (int j = new Random().nextInt(10); j > 0; --j)
-|   |       postTags.add(userTags.get(new Random().nextInt(userTags.size())).getName());
+|   |       postTags.add(userTags.get(
+|		|								new Random().nextInt(userTags.size())).getName());
 |   |   userPosts.add(new Post(
 |   |           "SomeTitle",
 |   |           "SomeText",
