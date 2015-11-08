@@ -9,7 +9,8 @@
 * `MAX_TRIES` - макс число попыток выполнения транзакции при некоторых типах ошибок транзакции
 * `DROPDATA_PASS` - строка ключ, требуемая при сбросе БД
 * `N_GRAM_TABLE_NAMES` - строка ключ, требуемая при сбросе БД
-* `crawlerId` - внутренний `id` БД, связанный с текущим именем сессии объекта `DBConnector`
+* `crawlerId` - внутренний id БД, связанный с текущим именем сессии объекта `DBConnector`
+
 * `connectionPool` - пул соединений
 
 ### Общие методы
@@ -82,7 +83,7 @@ for (String username : usersToProceed) {
 ```
 |	 LinkedList<String> friends = new LinkedList<>();
 |    for (int i = 0; i < 5; ++i)
-|      friends.add("username" + new Random().nextInt(100));
+|    | friends.add("username" + new Random().nextInt(100));
 ```
 
 Добавляем в БД список ников друзей пользователя
@@ -118,6 +119,7 @@ for (String username : usersToProceed) {
 !!! Сейчас: если регион у пользовател есть, но не 'RU' - собираем только базовую инфу
 ```
 |   if (user.getRegion() != null && !user.getRegion().equals("RU")) {
+|   |
 ```
 
 Отмечаем в базе, что вытчащили все доспупные посты
@@ -132,12 +134,12 @@ for (String username : usersToProceed) {
 ```
 |   ArrayList<Tag> userTags = new ArrayList<>();
 |   if (new Random().nextInt(2) > 0)
-|       for (int i = 0; i < 10; ++i) //имитация удачно собранной статистики
-|           userTags.add(new Tag("tagname" + new Random().nextInt(100), 
-|                   new Random().nextInt(100)));
+|   |   for (int i = 0; i < 10; ++i) //имитация удачно собранной статистики
+|   |   |   userTags.add(new Tag("tagname" + new Random().nextInt(100), 
+|   |   |           new Random().nextInt(100)));
 |   else
-|       for (int i = 0; i < 10; ++i) //имитация не собранной статистики
-|           userTags.add(new Tag("tagname" + new Random().nextInt(100), null));
+|   |   for (int i = 0; i < 10; ++i) //имитация не собранной статистики
+|   |   |   userTags.add(new Tag("tagname" + new Random().nextInt(100), null));
 ```
 
 Добавляем в базу тэги и статистику их использования данным пользователем
@@ -149,11 +151,14 @@ for (String username : usersToProceed) {
 ```
 |   ArrayList<Post> userPosts = new ArrayList<>();
 |   for (int i = 0; i < 10; ++i) {
-|   |   //Имитируем случайное кол-во тэгов из списка тэгов пользователя
+|   |   
+```
+Имитируем случайное кол-во тэгов из списка тэгов пользователя
+```
 |   |   List<String> postTags = new LinkedList<>();
 |   |   for (int j = new Random().nextInt(10); j > 0; --j)
-|   |       postTags.add(userTags.get(
-|   |               new Random().nextInt(userTags.size())).getName());
+|   |   |   postTags.add(userTags.get(
+|   |   |           new Random().nextInt(userTags.size())).getName());
 |   |   userPosts.add(new Post(
 |   |           "SomeTitle",
 |   |           "SomeText",
@@ -166,31 +171,121 @@ for (String username : usersToProceed) {
 |   }
 ```
 
-Добавляем в базу посты пользователя и их связь с тэгами
+Добавим в базу посты пользователя и их связь с тэгами
 ```
 |   db.insertPosts(userPosts);
 ```
 
 Если уверены, что вытащили все выложенные на данный момент посты,
-ставим пользователю Timestamp на fetched
+поставим обновим пользователю на fetched
 ```
 |   db.updateUserFetched(username);
 |
 }
 ```
 
-Проверяем, что всех успешно обработали
+Проверим, что всех успешно обработали
 ```
 if (db.getUnfinishedRawUsers().size() == 0)
-    System.out.println("One more cycle complete successfully");
+|   System.out.println("One more cycle complete successfully");
 ```
 
-* Возьмем из базы всех пользователей и выведем
-* (сейчас не отображается fetched - его нет в User)
-LinkedList<User> allUsers = db.getUsers();
 
-for (User user : allUsers)
-    System.out.println(user.toString() + "\n\n =========== \n\n");
+
 
 ## Нормализация
+
+Извлекаем из БД несколько постов для последующей обработки
+```
+LinkedList<Post> unprocessedPosts = db.getPostsToNormalize(5);
+```
+
+По очереди обрабатываем посты
+```
+for (Post post : unprocessedPosts) {
+```
+
+Извлекаем юниграммы из поста
+```
+|  LinkedList<NGram> unigrams = new LinkedList<>();
+|   for (int i = 0; i < 10; ++i)
+```
+В объект н-граммы входит её текст, сткрока позиций в посте и количество этих позиций
+```
+|   |   unigrams.add(new NGram("unigram" + i + new Random().nextInt(20), "1, 2, 10", 3));
+```
+
+Добавляем юниграммы в БД (список н-грамм, id поста (внутренний БД),
+тип n-грамм, [1..3] , где 1 - unigram, 2 - digram, 3 - trigram.
+```
+|   db.insertNGrams(unigrams, post.getId(), 1);
+```
+
+Повторяем то же для диграмм и триграмм
+```
+|   ...
+```
+
+Помечаем пост обработанным (не для каждого могут найтись н-граммы)
+```
+|   db.updatePostNormalized(post.getId());
+```
+
+
 ## Классификатор
+
+здесь приведены некоторые методы, которые могут оказаться полезными при работе с классификатором. 
+
+* Извлекаем из БД количество n-грамм для конкретного поста и n = 1
+```
+int nGramNum = db.getNGramCount(postId, 1);
+```
+
+* Извлекаем из БД количество постов
+```
+int postNum = db.getPostCount();
+```
+
+* Извлекаем из БД количество нормализованных постов
+```
+int postNormalizedNum = db.getPostNormalizedCount();
+```
+
+
+* Извлекаем из БД список всех н-грамм
+```
+LinkedList<String> allNGramNames = db.getAllNGramNames();
+```
+
+* Извлекаем из БД список всех н-грамм для конкретного поста
+```
+allNGramNames = db.getAllNGramNames(postId);
+```
+
+
+* Извлекаем из БД список всех тегов
+```
+LinkedList<String> allTagNames = db.getAllTagNames();
+```
+
+* Извлекаем из БД список всех тегов для конкретного userLJ
+```
+String userLJNick = "username0";
+allTagNames = db.getAllTagNames(userLJNick);
+```
+
+* Извлекаем из БД список всех тегов для конкретного поста
+```
+allTagNames = db.getAllTagNames(postId);
+```
+
+
+* Извлекаем из БД количество слов в конкретном посте
+```
+int postLength = db.getPostLength(postId);
+```
+
+* Извлекаем из БД количество уникальных слов в конкретном посте
+```
+int postUniqueWordCount = db.getPostUniqueWordCount(postId);
+```
