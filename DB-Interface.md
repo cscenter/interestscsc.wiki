@@ -212,7 +212,8 @@ for (Post post : unprocessedPosts) {
 ```
 В объект н-граммы входит её текст, сткрока позиций в посте и количество этих позиций
 ```
-|   |   unigrams.add(new NGram("unigram" + i + new Random().nextInt(20), "1, 2, 10", 3));
+|   |   unigrams.add(new NGram("unigram" + i + new Random().nextInt(20), 
+|   |           "1, 2, 10", 3));
 ```
 
 Добавляем юниграммы в БД (список н-грамм, id поста (внутренний БД),
