@@ -55,7 +55,7 @@ db.insertRawUsers(rawUsers);
 LinkedList<String> usersToProceed = db.getUnfinishedRawUsers();
 ```
 
-Берем из базы список зарезервированных для нас пользователей
+Возьмем из базы список зарезервированных для нас пользователей
 ```
 usersToProceed.addAll(db.getReservedRawUsers());
 ```
@@ -87,17 +87,18 @@ for (String username : usersToProceed) {
 
 Добавляем в БД список ников друзей пользователя
 ```
-		|   db.insertRawUsers(friends);
+|   db.insertRawUsers(friends);
 ```
 
 Собираем c LJ информацию о пользователе в объект класса User (имитация)
 ```
-		|   String[] r = new String[]{"RU", "other", null};
-		|   User user = new User(username, r[new Random().nextInt(3)],
-		|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")),
-		|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")),
-		|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")), null, null
-		|   );
+|   String[] r = new String[]{"RU", "other", null};
+|   User user = new User(username, r[new Random().nextInt(3)],
+|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")),
+|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")),
+|           Timestamp.valueOf("2015-09-17T13:09:03".replaceFirst("T", " ")), 
+|						null, null
+|   );
 ```
 
 Если у пользователя есть регион, отсутсвующий в кэше, добавляем его
@@ -119,7 +120,7 @@ for (String username : usersToProceed) {
 |   if (user.getRegion() != null && !user.getRegion().equals("RU")) {
 ```
 
-Отмечаем в базе, что вытащили все доспупные посты
+Отмечаем в базе, что вытчащили все доспупные посты
 (т.к. посты этого пользователя нам не интересены)
 ```
 |   |   db.updateUserFetched(username);
@@ -131,10 +132,10 @@ for (String username : usersToProceed) {
 ```
 |   ArrayList<Tag> userTags = new ArrayList<>();
 |   if (new Random().nextInt(2) > 0)
-|       for (int i = 0; i < 10; ++i) * имитация удачно собранной статистики
+|       for (int i = 0; i < 10; ++i) //имитация удачно собранной статистики
 |           userTags.add(new Tag("tagname" + new Random().nextInt(100), new Random().nextInt(100)));
 |   else
-|       for (int i = 0; i < 10; ++i) * имитация не собранной статистики
+|       for (int i = 0; i < 10; ++i) //имитация не собранной статистики
 |           userTags.add(new Tag("tagname" + new Random().nextInt(100), null));
 ```
 
@@ -181,3 +182,13 @@ for (String username : usersToProceed) {
 if (db.getUnfinishedRawUsers().size() == 0)
     System.out.println("One more cycle complete successfully");
 ```
+
+* Возьмем из базы всех пользователей и выведем
+* (сейчас не отображается fetched - его нет в User)
+LinkedList<User> allUsers = db.getUsers();
+
+for (User user : allUsers)
+    System.out.println(user.toString() + "\n\n =========== \n\n");
+
+## Нормализация
+## Классификатор
