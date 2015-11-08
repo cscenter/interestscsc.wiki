@@ -133,7 +133,8 @@ for (String username : usersToProceed) {
 |   ArrayList<Tag> userTags = new ArrayList<>();
 |   if (new Random().nextInt(2) > 0)
 |       for (int i = 0; i < 10; ++i) //имитация удачно собранной статистики
-|           userTags.add(new Tag("tagname" + new Random().nextInt(100), new Random().nextInt(100)));
+|           userTags.add(new Tag("tagname" + new Random().nextInt(100), 
+|										new Random().nextInt(100)));
 |   else
 |       for (int i = 0; i < 10; ++i) //имитация не собранной статистики
 |           userTags.add(new Tag("tagname" + new Random().nextInt(100), null));
@@ -148,7 +149,7 @@ for (String username : usersToProceed) {
 ```
 |   ArrayList<Post> userPosts = new ArrayList<>();
 |   for (int i = 0; i < 10; ++i) {
-|   |   *Имитируем случайное кол-во тэгов из списка тэгов пользователя (повторы не страшны)
+|   |   //Имитируем случайное кол-во тэгов из списка тэгов пользователя (повторы не страшны)
 |   |   List<String> postTags = new LinkedList<>();
 |   |   for (int j = new Random().nextInt(10); j > 0; --j)
 |   |       postTags.add(userTags.get(new Random().nextInt(userTags.size())).getName());
